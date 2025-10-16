@@ -3,751 +3,481 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User App (Complete & Final Version)</title>
+    <title>অ্যাডমিন প্যানেল (সম্পূর্ণ সংস্করণ)</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: linear-gradient(to right, #6a11cb, #2575fc);
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
-            margin: 0;
-            color: #333;
-            padding: 20px 0 80px 0;
+        :root {
+            --primary-color: #4A90E2; --primary-dark-color: #357ABD; --sidebar-bg: #1F2937;
+            --sidebar-link-color: #D1D5DB; --sidebar-hover-bg: #374151; --main-bg: #F9FAFB;
+            --card-bg: #FFFFFF; --text-primary: #111827; --text-secondary: #6B7280;
+            --border-color: #E5E7EB; --success-color: #10B981; --danger-color: #EF4444;
+            --info-color: #3B82F6; --warning-color: #F59E0B;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
         }
-
-        .container {
-            background-color: #fff;
-            padding: 0;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            width: 100%;
-            max-width: 400px;
-            text-align: center;
-            overflow: hidden;
-        }
-
-        .page-content { padding: 30px; }
-        
-        h2 { color: #6a11cb; margin-bottom: 20px; }
-        .form-container input, .form-container select { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-size: 16px; }
-        .form-container button, .dashboard-container button { background-color: #6a11cb; color: white; padding: 12px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; width: 100%; transition: background-color: 0.3s ease; }
-        .form-container button:hover, .dashboard-container button:hover { background-color: #2575fc; }
-        .form-container button:disabled { background-color: #9c88ff; cursor: not-allowed; }
-        .error-message { color: red; margin-bottom: 15px; font-size: 14px; text-align: left; }
-
-        .profile-header { display: flex; align-items: center; justify-content: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
-        .profile-picture { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #6a11cb; margin-right: 15px; }
-        .balance-card { background: linear-gradient(to right, #2575fc, #6a11cb); color: white; padding: 20px; border-radius: 10px; margin-top: 20px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); text-align: left; margin-bottom: 20px; }
-        .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-        .dashboard-card { border-radius: 8px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); padding: 15px; text-align: left; min-height: 80px; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s; cursor: pointer; color: white; }
-        .dashboard-card:hover { transform: translateY(-3px); }
-        .dashboard-card h4, .dashboard-card i, .dashboard-card p { color: white; }
-        .dashboard-card h4 { margin-top: 0; margin-bottom: 10px; font-size: 16px; display: flex; align-items: center; }
-        .dashboard-card i { margin-right: 8px; }
-        #show-deposit-card { background: linear-gradient(to right, #2ecc71, #27ae60); }
-        #show-withdraw-card { background: linear-gradient(to right, #e74c3c, #c0392b); }
-        #show-topup-card { background: linear-gradient(to right, #3498db, #9b59b6); }
-        #show-offers-card { background: linear-gradient(to right, #f1c40f, #f39c12); }
-
-        .page { display: none; }
-        .subpage-header { display: flex; align-items: center; margin-bottom: 20px; }
-        .back-btn { background: none; border: none; font-size: 20px; color: #6a11cb; cursor: pointer; margin-right: 15px; }
-
-        .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
-        .data-table th, .data-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        .data-table th { background-color: #6a11cb; color: white; }
-        .history-filter { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
-        .filter-btn { background-color: #f1f1f1; border: 1px solid #ddd; padding: 8px 15px; border-radius: 20px; cursor: pointer; }
-        .filter-btn.active { background-color: #6a11cb; color: white; border-color: #6a11cb; }
-        .amount-credit { color: #27ae60; font-weight: bold; }
-        .amount-debit { color: #c0392b; font-weight: bold; }
-        
-        .team-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-        .summary-card { padding: 15px; border-radius: 8px; color: white; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.2s, opacity 0.3s; cursor: pointer; }
-        .summary-card:hover { transform: translateY(-3px); }
-        .summary-card h4 { margin: 0 0 5px 0; font-size: 16px; }
-        .summary-card p { margin: 0; font-size: 20px; font-weight: bold; }
-        .summary-card small { font-size: 12px; opacity: 0.9; }
-        .card-level-1 { background: linear-gradient(to right, #28a745, #218838); }
-        .card-level-2 { background: linear-gradient(to right, #007bff, #0056b3); }
-        .card-level-3 { background: linear-gradient(to right, #ffc107, #d39e00); }
-        .card-level-4 { background: linear-gradient(to right, #dc3545, #b02a37); }
-        .card-level-5 { grid-column: 1 / -1; background: linear-gradient(to right, #343a40, #23272b); }
-        
-        #profile-page { padding: 0; }
-        .profile-banner { background: linear-gradient(to right, #6a11cb, #2575fc); color: white; padding: 30px 20px; border-radius: 10px 10px 0 0; position: relative; text-align: center; }
-        .profile-pic-container { position: relative; width: 100px; height: 100px; margin: 0 auto 15px auto; }
-        #profile-page-picture { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        #upload-pic-label { position: absolute; bottom: 0; right: 0; background-color: white; color: #6a11cb; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-        #profile-page-username { font-size: 24px; font-weight: bold; margin: 0; }
-        #profile-page-email { font-size: 14px; opacity: 0.9; margin-top: 5px; }
-        .profile-stats { padding: 20px; }
-        .profile-main-card { background: linear-gradient(135deg, #7b2cbf, #2575fc); color: white; padding: 20px; border-radius: 15px; display: flex; justify-content: space-around; align-items: center; text-align: center; box-shadow: 0 8px 20px rgba(40, 2, 80, 0.25); }
-        .profile-info-item { flex: 1; }
-        .profile-info-item i { font-size: 26px; margin-bottom: 10px; opacity: 0.9; }
-        .profile-info-item p { font-size: 20px; font-weight: bold; margin: 0; }
-        .profile-info-item small { font-size: 13px; opacity: 0.8; }
-        .divider { width: 1px; background-color: rgba(255, 255, 255, 0.3); align-self: stretch; height: 60px; }
-        .profile-details { padding: 0 20px 20px 20px; }
-        .detail-card { background-color: #f9f9f9; padding: 15px; border-radius: 8px; display: flex; align-items: center; margin-bottom: 10px; text-align: left; }
-        .detail-card i { color: #6a11cb; font-size: 20px; margin-right: 15px; width: 25px; text-align: center; }
-        .detail-card p { margin: 0; font-size: 16px; font-weight: 600; }
-        .detail-card button { background: none; border: none; font-size: 18px; color: #6a11cb; cursor: pointer; margin-left: auto; padding: 5px; }
-        .logout-btn-v3 { background: linear-gradient(to right, #e74c3c, #c0392b); margin: 20px auto 0 auto; display: block; width: 180px; color: white; border: none; border-radius: 8px; padding: 12px 20px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        #badges-container { text-align: left; padding: 15px; border-radius: 8px; margin-top: 20px; cursor: pointer; background-color: #f9f9f9; }
-        #badges-container h4 { color: #6a11cb; margin: 0; display: flex; align-items: center; justify-content: space-between; }
-        
-        .status-earned { color: #27ae60; font-weight: bold; }
-        .status-progress { color: #f39c12; font-weight: bold; }
-        .status-locked { color: #7f8c8d; }
-
-        .topup-card { padding: 25px; border-radius: 15px; margin-bottom: 20px; text-align: center; color: white; transition: transform 0.3s ease; }
-        .topup-card:hover { transform: translateY(-5px); }
-        .topup-card h3 { font-size: 24px; margin-top: 0; }
-        .topup-card .topup-btn { background-color: rgba(255, 255, 255, 0.15); border: 2px solid white; color: white; padding: 10px 25px; border-radius: 25px; cursor: pointer; font-weight: bold; margin-top: 15px; }
-        .topup-card.silver { background: linear-gradient(135deg, #8C92AC, #566573); }
-        .topup-card.gold { background: linear-gradient(135deg, #FFB300, #E74C3C); }
-        .topup-card.diamond { background: linear-gradient(135deg, #00B5E2, #6a11cb); }
-        
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background-color: #ffffff; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1); display: none; justify-content: space-around; padding: 5px 0; z-index: 1000; }
-        .nav-btn { background: none; border: none; color: #888; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 0; font-size: 12px; cursor: pointer; flex-grow: 1; }
-        .nav-btn i { font-size: 22px; margin-bottom: 5px; }
-        .nav-btn.active, .nav-btn:hover { color: #6a11cb; }
-        
-        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 3000; }
-        .toast { padding: 12px 20px; background-color: #27ae60; color: white; border-radius: 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.2); opacity: 0; transform: translateY(-20px); transition: opacity 0.3s ease, transform 0.3s ease; }
-        .toast.show { opacity: 1; transform: translateY(0); }
-        .toast.error { background-color: #c0392b; }
-
-        #notice-banner { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 15px; margin-top: -10px; margin-bottom: 20px; border-radius: 8px; text-align: left; font-size: 15px; line-height: 1.5; }
-        #notice-banner h4 { margin-top: 0; margin-bottom: 5px; font-size: 16px; display: flex; align-items: center;}
-        #notice-banner i { margin-right: 10px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; margin: 0; background-color: var(--main-bg); color: var(--text-primary); }
+        .hidden { display: none !important; }
+        #admin-login-page { display: flex; justify-content: center; align-items: center; height: 100vh; background: linear-gradient(135deg, var(--primary-color), #357ABD); }
+        .login-container { background: var(--card-bg); padding: 40px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); text-align: center; width: 360px; transition: transform 0.3s; }
+        .login-container:hover { transform: translateY(-5px); }
+        .login-container h2 { color: var(--primary-color); margin-bottom: 25px; }
+        .login-container input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .login-container button { width: 100%; padding: 12px; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background-color 0.3s; }
+        .login-container button:hover { background-color: var(--primary-dark-color); }
+        #login-error { color: var(--danger-color); margin-top: 15px; font-weight: 500; }
+        #admin-panel { display: flex; height: 100vh; }
+        nav { width: 250px; background: var(--sidebar-bg); color: white; padding-top: 20px; flex-shrink: 0; display: flex; flex-direction: column; transition: transform 0.3s ease-in-out; }
+        nav h3 { text-align: center; padding: 0 20px; font-size: 22px; font-weight: 600; }
+        .nav-links { flex-grow: 1; margin-top: 20px; }
+        nav a { display: flex; align-items: center; padding: 15px 25px; color: var(--sidebar-link-color); text-decoration: none; transition: background-color 0.2s, color 0.2s, border-left-color 0.2s; border-left: 4px solid transparent; }
+        nav a.active, nav a:hover { background-color: var(--sidebar-hover-bg); color: #FFFFFF; border-left: 4px solid var(--primary-color); }
+        nav a i { margin-right: 15px; width: 20px; }
+        #logout-btn { border-top: 1px solid var(--sidebar-hover-bg); }
+        main { flex-grow: 1; padding: 30px; overflow-y: auto; background-color: var(--main-bg); }
+        .page-content { display: none; }
+        .page-content.active { display: block; animation: fadeIn 0.5s; }
+        h1, h2 { border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-top: 0; color: var(--text-primary); font-size: 28px; font-weight: 700; display: flex; align-items: center; }
+        h1 i, h2 i { margin-right: 15px; color: var(--primary-color); }
+        h2 { font-size: 22px; margin-top: 20px; border: none; padding-bottom: 10px;}
+        h3 { color: var(--text-secondary); }
+        .stats-grid, .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; }
+        .stat-card { background: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: var(--shadow); display: flex; align-items: center; border-left: 5px solid var(--info-color); transition: transform 0.2s, box-shadow 0.2s; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05); }
+        .stat-card.clickable { cursor: pointer; }
+        .stat-card .info h4 { margin: 0; font-size: 16px; color: var(--text-secondary); font-weight: 500; }
+        .stat-card .info p { margin: 5px 0 0 0; font-size: 28px; font-weight: 700; color: var(--text-primary); }
+        .stat-card i { font-size: 24px; margin-right: 20px; padding: 18px; border-radius: 50%; color: white; }
+        .stat-card .icon-users { background-color: var(--info-color); }
+        .stat-card .icon-permissions { background-color: var(--warning-color); }
+        .stat-card .icon-deposits { background-color: var(--success-color); }
+        .stat-card .icon-withdrawals { background-color: var(--danger-color); }
+        .table-container { background: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: var(--shadow); overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .data-table th, .data-table td { padding: 15px; border-bottom: 1px solid var(--border-color); text-align: left; white-space: nowrap; }
+        .data-table th { background-color: #F9FAFB; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
+        .data-table tr:last-child td { border-bottom: none; }
+        .data-table tr:hover { background-color: #F9FAFB; }
+        .btn { padding: 8px 15px; border-radius: 8px; border: none; cursor: pointer; color: white; font-size: 14px; font-weight: 600; transition: all 0.2s; margin: 2px; }
+        .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-approve { background-color: var(--success-color); }
+        .btn-reject { background-color: var(--danger-color); }
+        .btn-view { background-color: var(--info-color); }
+        .btn-save { background-color: var(--primary-color); margin-top: 20px;}
+        .form-group, #user-search-input { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-secondary); }
+        .form-group input, .form-group textarea, #user-search-input { width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 8px; font-size: 16px; transition: border-color 0.2s, box-shadow 0.2s; }
+        .form-group input:focus, .form-group textarea:focus, #user-search-input:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2); }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: var(--card-bg); margin: 5% auto; padding: 30px; width: 90%; max-width: 700px; border-radius: 12px; box-shadow: 0 5px 25px rgba(0,0,0,0.3); animation: fadeIn 0.3s; }
+        .close-btn { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        #menu-toggle { display: none; position: fixed; top: 15px; left: 15px; z-index: 1001; background: var(--sidebar-bg); color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; }
+        .modal-tabs { border-bottom: 1px solid var(--border-color); margin-bottom: 20px; }
+        .modal-tab-btn { background: none; border: none; padding: 10px 15px; cursor: pointer; font-size: 16px; font-weight: 600; color: var(--text-secondary); border-bottom: 3px solid transparent; }
+        .modal-tab-btn.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+        .modal-tab-content { display: none; }
+        .modal-tab-content.active { display: block; }
+        .amount-credit { color: var(--success-color); font-weight: bold; }
+        .amount-debit { color: var(--danger-color); font-weight: bold; }
+        @media (max-width: 768px) { #menu-toggle { display: block; } nav { position: fixed; top: 0; height: 100vh; z-index: 1000; transform: translateX(-100%); } nav.sidebar-visible { transform: translateX(0); } main { width: 100%; padding: 20px; padding-top: 80px; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
-    <div id="toast-container"></div>
-    <div class="container">
-        <!-- Login Form -->
-        <div class="form-container page page-content" id="login-form" style="display: block;">
-            <h2><i class="fas fa-sign-in-alt"></i> লগইন</h2>
-            <input type="email" id="login-email" placeholder="ইমেইল" required>
-            <input type="password" id="login-password" placeholder="পাসওয়ার্ড" required>
-            <button id="login-btn"><i class="fas fa-arrow-right"></i> লগইন করুন</button>
-            <p style="margin-top: 15px;">একটি অ্যাকাউন্ট নেই? <a href="#" id="show-register-link">রেজিস্টার করুন</a></p>
-            <p style="margin-top: 10px;"><a href="#" id="show-forgot-password-link">পাসওয়ার্ড ভুলে গেছেন?</a></p>
-        </div>
-        
-        <!-- Register Form -->
-        <div class="form-container page page-content" id="register-form">
-            <h2><i class="fas fa-user-plus"></i> রেজিস্টার</h2>
-            <input type="text" id="register-username" placeholder="ইউজার নাম" required>
-            <input type="email" id="register-email" placeholder="ইমেইল" required>
-            <input type="tel" id="register-phone" placeholder="ফোন নম্বর" required>
-            <input type="password" id="register-password" placeholder="পাসওয়ার্ড" required>
-            <input type="password" id="register-confirm-password" placeholder="কনফার্ম পাসওয়ার্ড" required>
-            <input type="text" id="register-refercode" placeholder="রেফার কোড (ঐচ্ছিক)">
-            <button id="register-btn"><i class="fas fa-user-check"></i> রেজিস্টার করুন</button>
-            <p style="margin-top: 15px;">ইতিমধ্যে একটি অ্যাকাউন্ট আছে? <a href="#" id="show-login-link">লগইন করুন</a></p>
-            <p style="margin-top: 10px;"><a href="#" id="show-forgot-password-link-from-register">পাসওয়ার্ড ভুলে গেছেন?</a></p>
-        </div>
-        
-        <!-- Forgot Password Form -->
-        <div class="form-container page page-content" id="forgot-password-form">
-            <h2><i class="fas fa-key"></i> পাসওয়ার্ড রিসেট</h2>
-            <p style="margin-bottom: 20px; font-size: 15px; color: #666;">আপনার অ্যাকাউন্টের সাথে যুক্ত ইমেইলটি দিন। আমরা আপনাকে পাসওয়ার্ড রিসেট করার জন্য একটি লিংক পাঠাব।</p>
-            <input type="email" id="reset-email" placeholder="আপনার রেজিস্টার্ড ইমেইল" required>
-            <button id="reset-password-btn"><i class="fas fa-paper-plane"></i> রিসেট লিংক পাঠান</button>
-            <p style="margin-top: 15px;"><a href="#" id="back-to-login-link">লগইন পেজে ফিরে যান</a></p>
-        </div>
+    
+    <button id="menu-toggle"><i class="fas fa-bars"></i></button>
 
-        <!-- Dashboard Page -->
-        <div id="dashboard-page" class="page">
-            <div class="page-content" style="padding-top: 20px; padding-bottom: 20px;">
-                <div id="notice-banner" style="display: none;">
-                    <h4><i class="fas fa-bullhorn"></i> নোটিশ বোর্ড</h4>
-                    <p id="notice-text"></p>
-                </div>
-                <div class="dashboard-container">
-                    <div class="profile-header">
-                        <img id="profile-picture" class="profile-picture" alt="Profile Picture">
-                        <div class="profile-info">
-                            <h3 id="user-display-name-dashboard"></h3>
-                            <p><span id="user-email-dashboard"></span></p>
-                        </div>
-                    </div>
-                    <div class="balance-card">
-                        <h3><i class="fas fa-wallet"></i> আপনার ব্যালেন্স</h3>
-                        <p><span id="user-balance">0.00</span> BDT</p>
-                    </div>
-                    <div class="card-grid">
-                        <div class="dashboard-card" id="show-deposit-card"><h4><i class="fas fa-money-check-alt"></i> ডিপোজিট</h4><p>টাকা জমা করুন।</p></div>
-                        <div class="dashboard-card" id="show-withdraw-card"><h4><i class="fas fa-hand-holding-usd"></i> উইথড্র</h4><p>টাকা উত্তোলন করুন।</p></div>
-                        <div class="dashboard-card" id="show-topup-card"><h4><i class="fas fa-arrow-up-right-dots"></i> টপ আপ</h4><p>লেভেল আপগ্রেড করুন।</p></div>
-                        <div class="dashboard-card" id="show-offers-card"><h4><i class="fas fa-gift"></i> আজকের অফার</h4><p>বিশেষ অফারগুলো দেখুন।</p></div>
-                    </div>
-                    <p style="margin-top: 20px;"><i class="fas fa-share-alt"></i> আপনার রেফার কোড: <b id="user-refer-code-dashboard"></b></p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Profile Page -->
-        <div id="profile-page" class="page">
-            <div class="profile-banner">
-                <div class="profile-pic-container">
-                    <img id="profile-page-picture" alt="Profile Picture">
-                    <label for="image-upload-input" id="upload-pic-label" title="ছবি পরিবর্তন করুন"><i class="fas fa-camera"></i></label>
-                    <input type="file" id="image-upload-input" accept="image/*" style="display: none;">
-                </div>
-                <h3 id="profile-page-username"></h3>
-                <p id="profile-page-email"></p>
-            </div>
-            <div class="profile-stats">
-                <div class="profile-main-card">
-                    <div class="profile-info-item">
-                        <i class="fas fa-wallet"></i>
-                        <p><span id="profile-page-balance">0.00</span></p>
-                        <small>বর্তমান ব্যালেন্স</small>
-                    </div>
-                    <div class="divider"></div>
-                    <div class="profile-info-item">
-                        <i class="fas fa-star"></i>
-                        <p id="profile-page-level-text"></p>
-                        <small>আপনার লেভেল</small>
-                    </div>
-                </div>
-            </div>
-            <div class="profile-details">
-                <div class="detail-card">
-                    <i class="fas fa-share-alt"></i>
-                    <p>রেফার কোড: <b id="profile-page-refer-code"></b></p>
-                    <button id="copy-refer-code-btn" title="কোড কপি করুন"><i class="fas fa-copy"></i></button>
-                </div>
-                <div id="badges-container">
-                    <h4><i class="fas fa-trophy"></i> আমার অর্জন <i class="fas fa-chevron-right"></i></h4>
-                </div>
-                <button id="profile-logout-btn" class="logout-btn-v3"><i class="fas fa-sign-out-alt"></i> লগআউট</button>
-            </div>
-        </div>
-
-        <!-- History Page -->
-        <div id="history-page" class="page page-content">
-            <div class="subpage-header">
-                 <h2><i class="fas fa-history"></i> লেনদেনের ইতিহাস</h2>
-            </div>
-            <div class="history-filter">
-                <button class="filter-btn active" data-filter="all">সব</button>
-                <button class="filter-btn" data-filter="credit">আয়</button>
-                <button class="filter-btn" data-filter="debit">ব্যয়</button>
-            </div>
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>তারিখ</th>
-                        <th>বিবরণ</th>
-                        <th>পরিমাণ</th>
-                        <th>স্ট্যাটাস</th>
-                    </tr>
-                </thead>
-                <tbody id="history-tbody"></tbody>
-            </table>
-        </div>
-
-        <!-- Achievements Page -->
-        <div id="achievements-page" class="page page-content">
-            <div class="subpage-header">
-                <button class="back-btn" id="back-to-profile-btn"><i class="fas fa-arrow-left"></i></button>
-                <h2><i class="fas fa-trophy"></i> আমার অর্জনসমূহ</h2>
-            </div>
-            <table class="data-table">
-                <thead><tr><th>অর্জন</th><th>শর্ত</th><th>স্ট্যাটাস</th></tr></thead>
-                <tbody id="achievements-tbody"></tbody>
-            </table>
-        </div>
-
-        <!-- Team Page -->
-        <div id="team-page" class="page page-content">
-            <h2><i class="fas fa-users"></i> আমার টিম</h2>
-            <div class="team-summary">
-                <div class="summary-card card-level-1" data-level="1"><h4>লেভেল ১</h4><p id="level-1-count">0</p><small>সদস্য</small></div>
-                <div class="summary-card card-level-2" data-level="2"><h4>লেভেল ২</h4><p id="level-2-count">0</p><small>সদস্য</small></div>
-                <div class="summary-card card-level-3" data-level="3"><h4>লেভেল ৩</h4><p id="level-3-count">0</p><small>সদস্য</small></div>
-                <div class="summary-card card-level-4" data-level="4"><h4>লেভেল ৪</h4><p id="level-4-count">0</p><small>সদস্য</small></div>
-                <div class="summary-card card-level-5" data-level="5"><h4>লেভেল ৫</h4><p id="level-5-count">0</p><small>সদস্য</small></div>
-            </div>
-            <p style="font-size: 14px; color: #666;">নির্দিষ্ট লেভেলের সদস্যদের তালিকা দেখতে লেভেল কার্ডের উপর ক্লিক করুন।</p>
-        </div>
-        
-        <!-- Team Level Details Page -->
-        <div id="team-level-details-page" class="page page-content">
-            <div class="subpage-header">
-                <button class="back-btn" onclick="showPage('team-page')"><i class="fas fa-arrow-left"></i></button>
-                <h2 id="team-level-title"></h2>
-            </div>
-            <table class="data-table">
-                <thead><tr><th>#</th><th>ইউজারনেম</th><th>বর্তমান লেভেল</th><th>যোগদান</th></tr></thead>
-                <tbody id="team-level-tbody"></tbody>
-            </table>
-        </div>
-        
-        <!-- Other Sub-Pages -->
-        <div id="deposit-page" class="page page-content">
-            <div class="subpage-header"><button class="back-btn" onclick="showPage('dashboard-page')"><i class="fas fa-arrow-left"></i></button><h2><i class="fas fa-money-check-alt"></i> টাকা জমা দিন</h2></div>
-            <div class="form-container">
-                <label for="deposit-amount">টাকার পরিমাণ (BDT)</label><input type="number" id="deposit-amount" placeholder="কত টাকা পাঠিয়েছেন?" required>
-                <label for="deposit-method-select">কোন মাধ্যমে পাঠিয়েছেন?</label><select id="deposit-method-select"><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option></select>
-                <label for="transaction-id">Transaction ID (TrxID)</label><input type="text" id="transaction-id" placeholder="লেনদেনের আইডি দিন" required>
-                <button id="submit-deposit-btn"><i class="fas fa-check-circle"></i> জমা নিশ্চিত করুন</button>
-            </div>
-        </div>
-
-        <div id="withdraw-page" class="page page-content">
-            <div class="subpage-header"><button class="back-btn" onclick="showPage('dashboard-page')"><i class="fas fa-arrow-left"></i></button><h2><i class="fas fa-hand-holding-usd"></i> টাকা উত্তোলন</h2></div>
-            <div class="form-container">
-                <p>আপনার বর্তমান ব্যালেন্স: <b id="withdraw-page-balance">0.00</b> BDT</p>
-                <label for="withdraw-amount">টাকার পরিমাণ (BDT)</label><input type="number" id="withdraw-amount" placeholder="কত টাকা তুলতে চান?" required>
-                <label for="withdraw-method">পেমেন্ট মাধ্যম</label><select id="withdraw-method"><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option></select>
-                <label for="account-number">অ্যাকাউন্ট নম্বর</label><input type="text" id="account-number" placeholder="আপনার পেমেন্ট অ্যাকাউন্ট নম্বর" required>
-                <button id="submit-withdraw-btn"><i class="fas fa-paper-plane"></i> অনুরোধ জমা দিন</button>
-            </div>
-        </div>
-        
-        <div id="topup-page" class="page page-content">
-            <div class="subpage-header"><button class="back-btn" onclick="showPage('dashboard-page')"><i class="fas fa-arrow-left"></i></button><h2><i class="fas fa-arrow-up-right-dots"></i> লেভেল আপগ্রেড করুন</h2></div>
-            <div class="topup-card silver" id="topup-card-silver"><h3><i class="fas fa-award"></i> সিলভার লেভেল</h3><p><b>মূল্য:</b> ৫,০০০ টাকা</p><button class="topup-btn" onclick="handleTopUp('silver', 5000)">আপগ্রেড করুন</button></div>
-            <div class="topup-card gold" id="topup-card-gold"><h3><i class="fas fa-star"></i> গোল্ড লেভেল</h3><p><b>মূল্য:</b> ১০,০০০ টাকা</p><button class="topup-btn" onclick="handleTopUp('gold', 10000)">আপগ্রেড করুন</button></div>
-            <div class="topup-card diamond" id="topup-card-diamond"><h3><i class="fas fa-gem"></i> ডায়মন্ড লেভেল</h3><p><b>মূল্য:</b> ২০,০০০ টাকা</p><button class="topup-btn" onclick="handleTopUp('diamond', 20000)">আপগ্রেড করুন</button></div>
-            <p id="topup-message" style="display: none; font-size: 16px; color: #555;"></p>
-        </div>
-
-        <div id="offers-page" class="page page-content">
-            <div class="subpage-header">
-                <button class="back-btn" onclick="showPage('dashboard-page')"><i class="fas fa-arrow-left"></i></button>
-                <h2><i class="fas fa-gift"></i> আজকের অফারসমূহ</h2>
-            </div>
-            <div id="offers-list-container">
-                <p>অফার লোড হচ্ছে...</p>
-            </div>
-        </div>
+    <div id="admin-login-page">
+        <div class="login-container"><h2><i class="fas fa-user-shield"></i> অ্যাডমিন প্যানেল লগইন</h2><input type="email" id="admin-email" placeholder="অ্যাডমিন ইমেইল" required><input type="password" id="admin-password" placeholder="পাসওয়ার্ড" required><button id="admin-login-btn">লগইন</button><p id="login-error" class="hidden"></p></div>
     </div>
     
-    <div class="bottom-nav" id="bottom-nav">
-        <button class="nav-btn active" id="nav-home"><i class="fas fa-home"></i><span>হোম</span></button>
-        <button class="nav-btn" id="nav-team"><i class="fas fa-users"></i><span>টিম</span></button>
-        <button class="nav-btn" id="nav-history"><i class="fas fa-history"></i><span>হিস্ট্রি</span></button>
-        <button class="nav-btn" id="nav-profile"><i class="fas fa-user"></i><span>প্রোফাইল</span></button>
+    <div id="admin-panel" class="hidden">
+        <nav>
+            <h3><i class="fas fa-shield-alt"></i> অ্যাডমিন প্যানেল</h3>
+            <div class="nav-links">
+                <a href="#" class="nav-link active" data-page="dashboard-content"><i class="fas fa-tachometer-alt"></i> ড্যাশবোর্ড</a>
+                <a href="#" class="nav-link" data-page="permissions-content"><i class="fas fa-user-check"></i> পারমিশন</a>
+                <a href="#" class="nav-link" data-page="users-content"><i class="fas fa-users"></i> ব্যবহারকারী</a>
+                <a href="#" class="nav-link" data-page="deposits-content"><i class="fas fa-arrow-down"></i> ডিপোজিট</a>
+                <a href="#" class="nav-link" data-page="pending-withdrawals-content"><i class="fas fa-hourglass-half"></i> পেন্ডিং উইথড্র</a>
+                <a href="#" class="nav-link" data-page="completed-withdrawals-content"><i class="fas fa-check-double"></i> কমপ্লিট উইথড্র</a>
+                <a href="#" class="nav-link" data-page="notice-content"><i class="fas fa-bullhorn"></i> নোটিশ</a>
+                <a href="#" class="nav-link" data-page="achievements-content"><i class="fas fa-trophy"></i> অর্জন</a>
+                <a href="#" class="nav-link" data-page="offers-content"><i class="fas fa-gift"></i> আজকের অফার</a>
+                <a href="#" class="nav-link" data-page="settings-content"><i class="fas fa-cog"></i> সেটিংস</a>
+            </div>
+            <a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> লগআউট</a>
+        </nav>
+        <main>
+            <div id="dashboard-content" class="page-content active"></div>
+            <div id="permissions-content" class="page-content"></div>
+            <div id="users-content" class="page-content"></div>
+            <div id="deposits-content" class="page-content"></div>
+            <div id="pending-withdrawals-content" class="page-content"></div>
+            <div id="completed-withdrawals-content" class="page-content"></div>
+            <div id="notice-content" class="page-content"></div>
+            <div id="achievements-content" class="page-content"></div>
+            <div id="offers-content" class="page-content"></div>
+            <div id="settings-content" class="page-content"></div>
+        </main>
     </div>
+    
+    <div id="user-modal" class="modal"></div>
 
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
-    <script>
-        const firebaseConfig = { apiKey: "AIzaSyAnqW_xiKz2VHsVhHGHVZEb9m47AzKzF78", authDomain: "user-001-2a75e.firebaseapp.com", databaseURL: "https://user-001-2a75e-default-rtdb.firebaseio.com", projectId: "user-001-2a75e", storageBucket: "user-001-2a75e.firebasestorage.app" };
-        const app = firebase.initializeApp(firebaseConfig);
-        const auth = app.auth();
-        const database = app.database();
-        const storage = app.storage();
-        const functions = app.functions();
-        
-        let userDataCache = null;
-        let allTransactions = [];
-        let directReferrals = [];
-        let isRegistering = false;
-        let teamByLevel = {}; 
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+        import { getDatabase, ref, get, onValue, set, update, remove, query, orderByChild, equalTo, serverTimestamp, push } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 
-        const levelHierarchy = { bronze: 0, silver: 1, gold: 2, diamond: 3 };
-
-        function showToast(message, isError = false) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'toast' + (isError ? ' error' : '');
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => toast.classList.add('show'), 100);
-            setTimeout(() => { toast.classList.remove('show'); toast.addEventListener('transitionend', () => toast.remove()); }, 3000);
-        }
-
-        function showPage(pageId) {
-            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-            const page = document.getElementById(pageId);
-            if (page) page.style.display = 'block';
-        }
-
-        function updateActiveNav(activeBtnId) { document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active')); document.getElementById(activeBtnId)?.classList.add('active'); }
-
-        auth.onAuthStateChanged(user => {
-            const bottomNav = document.getElementById('bottom-nav');
-            if (user) {
-                if (isRegistering) return;
-                database.ref('users/' + user.uid).on('value', (snapshot) => {
-                    if (snapshot.exists()) {
-                        userDataCache = snapshot.val();
-                        if (userDataCache.status === 'pending') { auth.signOut(); alert('আপনার অ্যাকাউন্টটি এখনও অনুমোদনের জন্য অপেক্ষারত।'); showPage('login-form'); return; }
-                        if (document.getElementById('login-form').style.display === 'block') showPage('dashboard-page');
-                        bottomNav.style.display = 'flex';
-                        updateCommonUI();
-                    } else { auth.signOut(); }
-                });
-                database.ref('settings/notice').on('value', (snapshot) => {
-                    const noticeText = snapshot.val();
-                    const noticeBanner = document.getElementById('notice-banner');
-                    if (noticeText && noticeText.trim() !== '') {
-                        document.getElementById('notice-text').innerText = noticeText;
-                        noticeBanner.style.display = 'block';
-                    } else { noticeBanner.style.display = 'none'; }
-                });
-            } else {
-                showPage('login-form');
-                bottomNav.style.display = 'none';
-            }
-        });
-
-        function updateCommonUI() {
-            if (!userDataCache) return;
-            const balance = parseFloat(userDataCache.balance || 0).toFixed(2);
-            const level = (userDataCache.level || 'bronze').charAt(0).toUpperCase() + (userDataCache.level || 'bronze').slice(1);
-            document.querySelector('#profile-page-balance').textContent = balance;
-            document.querySelectorAll('#user-balance, #withdraw-page-balance').forEach(el => el.textContent = balance);
-            document.querySelectorAll('#user-display-name-dashboard, #profile-page-username').forEach(el => el.textContent = userDataCache.username);
-            document.querySelectorAll('#user-email-dashboard, #profile-page-email').forEach(el => el.textContent = userDataCache.email);
-            document.querySelectorAll('#user-refer-code-dashboard, #profile-page-refer-code').forEach(el => el.textContent = userDataCache.referCode);
-            document.getElementById('profile-page-level-text').textContent = level;
-            const defaultPic = `https://via.placeholder.com/120/6a11cb/ffffff?text=${(userDataCache.username.charAt(0).toUpperCase())}`;
-            document.querySelectorAll('#profile-picture, #profile-page-picture').forEach(el => el.src = userDataCache.profilePicUrl || defaultPic);
-        }
-
-        document.getElementById('show-register-link').addEventListener('click', (e) => { e.preventDefault(); showPage('register-form'); });
-        document.getElementById('show-login-link').addEventListener('click', (e) => { e.preventDefault(); showPage('login-form'); });
-        document.getElementById('show-forgot-password-link').addEventListener('click', (e) => { e.preventDefault(); showPage('forgot-password-form'); });
-        document.getElementById('show-forgot-password-link-from-register').addEventListener('click', (e) => { e.preventDefault(); showPage('forgot-password-form'); });
-        document.getElementById('back-to-login-link').addEventListener('click', (e) => { e.preventDefault(); showPage('login-form'); });
-
-        document.getElementById('profile-logout-btn').addEventListener('click', () => auth.signOut());
-        
-        document.getElementById('login-btn').addEventListener('click', () => {
-            const loginBtn = document.getElementById('login-btn');
-            const originalBtnHtml = loginBtn.innerHTML;
-            const email = document.getElementById('login-email').value;
-            const password = document.getElementById('login-password').value;
-
-            loginBtn.disabled = true;
-            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> লগইন করা হচ্ছে...';
-
-            auth.signInWithEmailAndPassword(email, password)
-                .catch(err => {
-                    console.error("Login Error:", err.code, err.message);
-                    if (err.code === 'auth/invalid-email') {
-                        showToast('অনুগ্রহ করে একটি সঠিক ইমেইল ফরম্যাট ব্যবহার করুন।', true);
-                    } else if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-                        showToast('ভুল ইমেইল অথবা পাসওয়ার্ড।', true);
-                    } else if (err.code === 'auth/network-request-failed') {
-                        showToast('ইন্টারনেট সংযোগে সমস্যা হয়েছে।', true);
-                    } else {
-                        showToast('লগইন করার সময় একটি সমস্যা হয়েছে।', true);
-                    }
-                })
-                .finally(() => {
-                    loginBtn.disabled = false;
-                    loginBtn.innerHTML = originalBtnHtml;
-                });
-        });
-
-        document.getElementById('reset-password-btn').addEventListener('click', () => {
-            const email = document.getElementById('reset-email').value;
-            if (!email) {
-                showToast('অনুগ্রহ করে আপনার ইমেইল দিন।', true);
-                return;
-            }
-            auth.sendPasswordResetEmail(email)
-                .then(() => {
-                    showToast('পাসওয়ার্ড রিসেট করার জন্য একটি লিংক আপনার ইমেইলে পাঠানো হয়েছে।');
-                    showPage('login-form');
-                })
-                .catch((error) => {
-                    console.error("Password Reset Error:", error.code, error.message);
-                    if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-email') {
-                         showToast('এই ইমেইল দিয়ে কোনো অ্যাকাউন্ট খুঁজে পাওয়া যায়নি।', true);
-                    } else {
-                        showToast('একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।', true);
-                    }
-                });
-        });
-        
-        document.getElementById('register-btn').addEventListener('click', async () => {
-            isRegistering = true;
-            const username = document.getElementById('register-username').value.trim();
-            const email = document.getElementById('register-email').value.trim();
-            const phone = document.getElementById('register-phone').value.trim();
-            const password = document.getElementById('register-password').value;
-            const confirmPassword = document.getElementById('register-confirm-password').value;
-            const referCode = document.getElementById('register-refercode').value.trim();
-            if (!username || !email || !phone || password.length < 6) { showToast("অনুগ্রহ করে সকল তথ্য সঠিকভাবে পূরণ করুন। পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।", true); isRegistering = false; return; }
-            if (password !== confirmPassword) { showToast("দুটি পাসওয়ার্ড মেলেনি। অনুগ্রহ করে আবার চেষ্টা করুন।", true); isRegistering = false; return; }
-            try {
-                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-                const user = userCredential.user;
-                let referrerUid = null;
-                if (referCode) {
-                    const refSnap = await database.ref('referralCodes/' + referCode.toUpperCase()).once('value');
-                    if (refSnap.exists()) {
-                        referrerUid = refSnap.val();
-                    } else {
-                        await user.delete();
-                        showToast("এই রেফার কোডটি সঠিক নয়। অনুগ্রহ করে সঠিক কোড ব্যবহার করুন।", true);
-                        isRegistering = false;
-                        return;
-                    }
-                }
-                await database.ref('users/' + user.uid).set({ username, email, phone, referCode: user.uid.substring(0, 6).toUpperCase(), referrerUid, balance: 0, level: 'bronze', createdAt: firebase.database.ServerValue.TIMESTAMP, status: 'pending' });
-                showToast("রেজিস্ট্রেশন সফল হয়েছে! আপনার অ্যাকাউন্ট অনুমোদনের জন্য পর্যালোচিত হবে।");
-                await auth.signOut();
-                showPage('login-form');
-            } catch (error) {
-                console.error("রেজিস্ট্রেশন ত্রুটি:", error.code, error.message);
-                if (error.code === 'auth/email-already-in-use') { showToast("এই ইমেইল দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।", true); } else if (error.code === 'auth/invalid-email') { showToast("অনুগ্রহ করে একটি সঠিক ইমেইল অ্যাড্রেস দিন।", true); } else if (error.code === 'auth/weak-password') { showToast("পাসওয়ার্ডটি খুবই দুর্বল। কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।", true); } else if (error.code === 'auth/network-request-failed') { showToast("ইন্টারনেট সংযোগে সমস্যা হয়েছে। আপনার কানেকশন চেক করে আবার চেষ্টা করুন।", true); } else { showToast("রেজিস্ট্রেশন করার সময় একটি অপ্রত্যাশিত সমস্যা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।", true); }
-            } finally { isRegistering = false; }
-        });
-
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const btnId = e.currentTarget.id;
-                updateActiveNav(btnId);
-                const pageMap = {'nav-home':'dashboard-page', 'nav-team':'team-page', 'nav-history':'history-page', 'nav-profile':'profile-page'};
-                const pageId = pageMap[btnId];
-                showPage(pageId);
-                if(btnId === 'nav-team') loadTeamData();
-                if(btnId === 'nav-history') loadHistoryData();
-                if(btnId === 'nav-profile') loadDirectReferralsForBadges();
-            });
-        });
-
-        document.querySelectorAll('.dashboard-card').forEach(card => {
-            card.addEventListener('click', (e) => {
-                const cardId = e.currentTarget.id;
-                const pageMap = {'show-deposit-card':'deposit-page', 'show-withdraw-card':'withdraw-page', 'show-topup-card':'topup-page', 'show-offers-card':'offers-page'};
-                if (cardId === 'show-topup-card') renderTopUpPage();
-                if (cardId === 'show-offers-card') renderOffersPage();
-                showPage(pageMap[cardId]);
-            });
-        });
-        
-        document.getElementById('submit-deposit-btn').addEventListener('click', async () => {
-            const amount = parseFloat(document.getElementById('deposit-amount').value);
-            const transactionId = document.getElementById('transaction-id').value;
-            if (isNaN(amount) || amount <= 0 || !transactionId) { showToast('অনুগ্রহ করে সঠিক তথ্য দিন।', true); return; }
-            try {
-                await database.ref('pending_deposits').push({ uid: auth.currentUser.uid, userEmail: auth.currentUser.email, amount, method: document.getElementById('deposit-method-select').value, transactionId, timestamp: firebase.database.ServerValue.TIMESTAMP });
-                showToast("ডিপোজিট অনুরোধ সফলভাবে জমা হয়েছে।");
-                showPage('dashboard-page');
-            } catch (error) { showToast(error.message, true); }
-        });
-
-        document.getElementById('submit-withdraw-btn').addEventListener('click', async () => {
-            const amount = parseFloat(document.getElementById('withdraw-amount').value);
-            const accountNumber = document.getElementById('account-number').value;
-            if (isNaN(amount) || amount <= 0 || !accountNumber) { showToast('অনুগ্রহ করে সঠিক তথ্য দিন।', true); return; }
-            if (amount > userDataCache.balance) { showToast('অপর্যাপ্ত ব্যালেন্স।', true); return; }
-            try {
-                await database.ref('pending_withdrawals').push({ uid: auth.currentUser.uid, userEmail: auth.currentUser.email, amount, method: document.getElementById('withdraw-method').value, accountNumber, timestamp: firebase.database.ServerValue.TIMESTAMP });
-                showToast("উত্তোলনের অনুরোধ সফল হয়েছে।");
-                showPage('dashboard-page');
-            } catch (error) { showToast(error.message, true); }
-        });
-
-        window.handleTopUp = async function(level, cost) {
-            if (userDataCache.balance < cost) { showToast("অপর্যাপ্ত ব্যালেন্স।", true); return; }
-            if (!confirm(`আপনি কি ${cost} BDT দিয়ে ${level} লেভেলে আপগ্রেড করতে চান?`)) return;
-            const uid = auth.currentUser.uid;
-            try {
-                await database.ref('users/' + uid).update({ balance: userDataCache.balance - cost, level: level });
-                await database.ref('transactions/' + uid).push({ amount: cost, description: `${level} লেভেল টপ-আপ`, type: 'debit', timestamp: firebase.database.ServerValue.TIMESTAMP });
-                showToast(`${level} লেভেলে সফলভাবে আপগ্রেড করা হয়েছে!`);
-            } catch (error) { showToast('আপগ্রেড করতে সমস্যা হয়েছে।', true); }
+        const firebaseConfig = {
+            apiKey: "AIzaSyAnqW_xiKz2VHsVhHGHVZEb9m47AzKzF78",
+            authDomain: "user-001-2a75e.firebaseapp.com",
+            databaseURL: "https://user-001-2a75e-default-rtdb.firebaseio.com",
+            projectId: "user-001-2a75e",
+            storageBucket: "user-001-2a75e.firebasestorage.app"
         };
 
-        function renderTopUpPage() {
-            const currentUserLevel = userDataCache.level || 'bronze';
-            const currentUserRank = levelHierarchy[currentUserLevel];
-            const silverCard = document.getElementById('topup-card-silver'), goldCard = document.getElementById('topup-card-gold'), diamondCard = document.getElementById('topup-card-diamond'), messageEl = document.getElementById('topup-message');
-            let availableUpgrades = 0;
-            if (levelHierarchy.silver > currentUserRank) { silverCard.style.display = 'block'; availableUpgrades++; } else { silverCard.style.display = 'none'; }
-            if (levelHierarchy.gold > currentUserRank) { goldCard.style.display = 'block'; availableUpgrades++; } else { goldCard.style.display = 'none'; }
-            if (levelHierarchy.diamond > currentUserRank) { diamondCard.style.display = 'block'; availableUpgrades++; } else { diamondCard.style.display = 'none'; }
-            if (availableUpgrades === 0) { messageEl.textContent = 'আপনি ইতিমধ্যে সর্বোচ্চ লেভেলে আছেন।'; messageEl.style.display = 'block'; } else { messageEl.style.display = 'none'; }
-        }
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
 
-        document.getElementById('image-upload-input').addEventListener('change', (event) => {
-            const file = event.target.files[0]; const user = auth.currentUser;
-            if (!file || !user) { showToast("ছবি আপলোড করার জন্য লগইন করা আবশ্যক।", true); return; }
-            const filePath = `profile_pictures/${user.uid}/${file.name}`;
-            const uploadTask = storage.ref(filePath).put(file);
-            showToast("ছবি আপলোড শুরু হয়েছে...");
-            uploadTask.on('state_changed', (snapshot) => { const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100; console.log('Upload is ' + progress + '% done'); }, (error) => { console.error("Upload failed:", error); showToast("ছবি আপলোড করতে সমস্যা হয়েছে।", true); }, () => {
-                uploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
-                    database.ref('users/' + user.uid).update({ profilePicUrl: downloadURL }).then(() => { showToast("প্রোফাইল ছবি সফলভাবে আপডেট করা হয়েছে!"); document.querySelectorAll('#profile-picture, #profile-page-picture').forEach(el => el.src = downloadURL); }).catch(err => { showToast("ছবির URL সেভ করতে সমস্যা হয়েছে।", true); });
-                });
-            });
-        });
+        // --- AUTH & NAVIGATION ---
+        const loginPage = document.getElementById("admin-login-page"), adminPanel = document.getElementById("admin-panel"), loginBtn = document.getElementById("admin-login-btn"), logoutBtn = document.getElementById("logout-btn"), loginError = document.getElementById("login-error");
+        onAuthStateChanged(auth, user => { if (user) { get(ref(database, `admins/${user.uid}`)).then(snapshot => { if (snapshot.exists()) { loginPage.classList.add("hidden"); adminPanel.classList.remove("hidden"); navigateToPage('dashboard-content'); } else { signOut(auth); alert("আপনি অনুমোদিত নন।"); } }); } else { loginPage.classList.remove("hidden"); adminPanel.classList.add("hidden"); } });
+        loginBtn.addEventListener("click", () => { const email = document.getElementById("admin-email").value, password = document.getElementById("admin-password").value; signInWithEmailAndPassword(auth, email, password).catch(err => { loginError.textContent = "ভুল ইমেল বা পাসওয়ার্ড।"; loginError.classList.remove("hidden"); }); });
+        logoutBtn.addEventListener("click", () => signOut(auth));
 
-        document.getElementById('copy-refer-code-btn').addEventListener('click', () => { const codeText = document.getElementById('profile-page-refer-code').textContent; navigator.clipboard.writeText(codeText).then(() => showToast("রেফার কোড কপি করা হয়েছে!")).catch(() => showToast("কপি করতে সমস্যা হয়েছে।", true)); });
-
-        async function loadHistoryData() {
-            const uid = auth.currentUser.uid;
-            const promises = [
-                database.ref('transactions/' + uid).once('value'),
-                database.ref('pending_deposits').orderByChild('uid').equalTo(uid).once('value'),
-                database.ref('deposits').orderByChild('uid').equalTo(uid).once('value'),
-                database.ref('pending_withdrawals').orderByChild('uid').equalTo(uid).once('value'),
-                database.ref('withdrawals').orderByChild('uid').equalTo(uid).once('value')
-            ];
-            
-            const snapshots = await Promise.all(promises);
-            let combinedHistory = [];
-
-            if(snapshots[0].exists()) { snapshots[0].forEach(snap => { const tx = snap.val(); combinedHistory.push({ date: tx.timestamp, description: tx.description, amount: tx.amount, type: tx.type, status: 'completed' }); }); }
-            if(snapshots[1].exists()) { snapshots[1].forEach(snap => { const item = snap.val(); combinedHistory.push({ date: item.timestamp, description: `${item.method} এর মাধ্যমে ডিপোজিট`, amount: item.amount, type: 'credit', status: 'pending' }); }); }
-            if(snapshots[2].exists()) { snapshots[2].forEach(snap => { const item = snap.val(); combinedHistory.push({ date: item.processedAt || item.timestamp, description: `${item.method} এর মাধ্যমে ডিপোজিট`, amount: item.amount, type: 'credit', status: item.status }); }); }
-            if(snapshots[3].exists()) { snapshots[3].forEach(snap => { const item = snap.val(); combinedHistory.push({ date: item.timestamp, description: `${item.method} এর মাধ্যমে উইথড্র`, amount: item.amount, type: 'debit', status: 'pending' }); }); }
-            if(snapshots[4].exists()) { snapshots[4].forEach(snap => { const item = snap.val(); combinedHistory.push({ date: item.processedAt || item.timestamp, description: `${item.method} এর মাধ্যমে উইথড্র`, amount: item.amount, type: 'debit', status: item.status }); }); }
-
-            combinedHistory.sort((a, b) => b.date - a.date);
-            allTransactions = combinedHistory;
-            renderHistoryTable('all');
-        }
-
-        function renderHistoryTable(filter) {
-            const tbody = document.getElementById('history-tbody');
-            tbody.innerHTML = '';
-            const data = allTransactions.filter(tx => filter === 'all' || tx.type === filter);
-            
-            if(data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center;">কোনো লেনদেন পাওয়া যায়নি।</td></tr>`;
-                return;
+        function navigateToPage(pageId) {
+            document.querySelector(".nav-link.active")?.classList.remove("active");
+            document.querySelector(`.nav-link[data-page="${pageId}"]`)?.classList.add("active");
+            document.querySelector(".page-content.active")?.classList.remove("active");
+            const page = document.getElementById(pageId);
+            if(page) {
+                page.classList.add("active");
+                window.loadPageContent(pageId);
             }
-
-            data.forEach(tx => {
-                let statusHtml = '';
-                switch (tx.status) {
-                    case 'completed': statusHtml = `<span style="color: #27ae60;">সম্পন্ন</span>`; break;
-                    case 'pending': statusHtml = `<span style="color: #f39c12; font-weight: bold;">পেন্ডিং</span>`; break;
-                    case 'approved': statusHtml = `<span style="color: #27ae60; font-weight: bold;">অ্যাপ্রুভড</span>`; break;
-                    case 'rejected': statusHtml = `<span style="color: #c0392b; font-weight: bold;">রিজেক্টেড</span>`; break;
-                    default: statusHtml = `<span>${tx.status}</span>`;
-                }
-
-                const row = `<tr>
-                    <td>${new Date(tx.date).toLocaleDateString('bn-BD')}</td>
-                    <td>${tx.description}</td>
-                    <td class="${tx.type === 'credit' ? 'amount-credit' : 'amount-debit'}">${tx.type === 'credit' ? '+' : '-'}${tx.amount.toFixed(2)}</td>
-                    <td>${statusHtml}</td>
-                </tr>`;
-                tbody.insertAdjacentHTML('beforeend', row);
-            });
         }
 
-        document.querySelector('#history-page .history-filter').addEventListener('click', e => {
-            if (e.target.classList.contains('filter-btn')) {
-                document.querySelectorAll('#history-page .history-filter .filter-btn').forEach(btn => btn.classList.remove('active'));
-                e.target.classList.add('active');
-                renderHistoryTable(e.target.dataset.filter);
-            }
-        });
+        document.querySelectorAll(".nav-link").forEach(link => { link.addEventListener("click", e => { e.preventDefault(); navigateToPage(link.dataset.page); }); });
+        const menuToggle = document.getElementById("menu-toggle"), nav = document.querySelector("#admin-panel nav");
+        if(menuToggle && nav) { menuToggle.addEventListener("click", () => nav.classList.toggle("sidebar-visible")); nav.querySelectorAll("a").forEach(link => { link.addEventListener("click", () => { if (window.innerWidth <= 768) nav.classList.remove("sidebar-visible"); }); }); }
 
-        async function loadTeamData() {
-            const summaryContainer = document.querySelector('#team-page .team-summary');
-            summaryContainer.style.opacity = '0.5';
-            showToast('টিম ডেটা লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...');
-            try {
-                const getTeamData = functions.httpsCallable('getTeamData');
-                const result = await getTeamData();
-                teamByLevel = result.data;
-                for (let i = 1; i <= 5; i++) {
-                    const levelMembers = teamByLevel[i] || [];
-                    document.getElementById(`level-${i}-count`).textContent = levelMembers.length;
-                    const card = document.querySelector(`.summary-card[data-level="${i}"]`);
-                    if (card) { card.onclick = () => showTeamLevelDetails(i); }
-                }
-            } catch (error) {
-                console.error("Error loading team data:", error.message);
-                showToast("টিম ডেটা লোড করতে সমস্যা হয়েছে। আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন।", true);
-            } finally { summaryContainer.style.opacity = '1'; }
+        // --- PAGE LOADER ---
+        window.loadPageContent = function(pageId) {
+            const pageContainer = document.getElementById(pageId);
+            if (!pageContainer) return;
+            const renderFunctions = {
+                'dashboard-content': loadDashboardStats, 'permissions-content': loadPendingUsers, 'users-content': loadUsers,
+                'deposits-content': () => loadRequests('pending_deposits'), 
+                'pending-withdrawals-content': () => loadRequests('pending_withdrawals'),
+                'completed-withdrawals-content': () => loadRequests('withdrawals', true),
+                'notice-content': loadNoticeSettings, 'achievements-content': loadAchievementsAdmin, 'offers-content': loadOffersAdmin, 'settings-content': loadSettings
+            };
+            const render = renderFunctions[pageId];
+            if (render) render(pageContainer);
+        };
+
+        // --- PAGE RENDERERS ---
+        async function loadDashboardStats(page) {
+            page.innerHTML = `<h1><i class="fas fa-tachometer-alt"></i> ড্যাশবোর্ড</h1><div class="stats-grid">...</div>`;
+            const [usersSnap, pendingUsersSnap, depositsSnap, withdrawalsSnap] = await Promise.all([
+                get(query(ref(database, "users"), orderByChild("status"), equalTo("approved"))),
+                get(query(ref(database, "users"), orderByChild("status"), equalTo("pending"))),
+                get(ref(database, "pending_deposits")),
+                get(ref(database, "pending_withdrawals"))
+            ]);
+            page.innerHTML = `<h1><i class="fas fa-tachometer-alt"></i> ড্যাশবোর্ড</h1>
+                <div class="stats-grid">
+                    <div class="stat-card clickable" style="border-color: var(--info-color);" data-page="users-content"><i class="fas fa-users icon-users"></i><div class="info"><h4>অনুমোদিত ব্যবহারকারী</h4><p>${usersSnap.size}</p></div></div>
+                    <div class="stat-card clickable" style="border-color: var(--warning-color);" data-page="permissions-content"><i class="fas fa-user-clock icon-permissions"></i><div class="info"><h4>পেন্ডিং ব্যবহারকারী</h4><p>${pendingUsersSnap.size}</p></div></div>
+                    <div class="stat-card clickable" style="border-color: var(--success-color);" data-page="deposits-content"><i class="fas fa-download icon-deposits"></i><div class="info"><h4>পেন্ডিং ডিপোজিট</h4><p>${depositsSnap.size}</p></div></div>
+                    <div class="stat-card clickable" style="border-color: var(--danger-color);" data-page="pending-withdrawals-content"><i class="fas fa-hourglass-half icon-withdrawals"></i><div class="info"><h4>পেন্ডিং উইথড্র</h4><p>${withdrawalsSnap.size}</p></div></div>
+                </div>`;
+            page.querySelectorAll('.clickable').forEach(card => card.addEventListener('click', () => navigateToPage(card.dataset.page)));
         }
         
-        function showTeamLevelDetails(level) {
-            const members = teamByLevel[level] || [];
-            const tbody = document.getElementById('team-level-tbody');
-            const title = document.getElementById('team-level-title');
-            title.innerHTML = `<i class="fas fa-users"></i> লেভেল ${level} সদস্য`;
-            tbody.innerHTML = '';
-            if (members.length === 0) { tbody.innerHTML = `<tr><td colspan="4" style="text-align: center;">এই লেভেলে কোনো সদস্য নেই।</td></tr>`; } else {
-                members.forEach((member, index) => {
-                    const joinDate = member.createdAt ? new Date(member.createdAt).toLocaleDateString('bn-BD') : 'N/A';
-                    const row = `<tr><td>${index + 1}</td><td>${member.username}</td><td>${(member.level || 'bronze').charAt(0).toUpperCase() + (member.level || 'bronze').slice(1)}</td><td>${joinDate}</td></tr>`;
-                    tbody.insertAdjacentHTML('beforeend', row);
-                });
-            }
-            showPage('team-level-details-page');
-        }
-
-        async function renderOffersPage() {
-            const container = document.getElementById('offers-list-container');
-            container.innerHTML = '<p>অফার লোড হচ্ছে...</p>';
-            const uid = auth.currentUser.uid;
-            try {
-                const directReferralsSnap = await database.ref('users').orderByChild('referrerUid').equalTo(uid).once('value');
-                const directReferralsCount = directReferralsSnap.exists() ? directReferralsSnap.size : 0;
-                const [offersSnap, progressSnap] = await Promise.all([ database.ref('offers').once('value'), database.ref(`users/${uid}/offer_progress`).once('value') ]);
-                if (!offersSnap.exists()) { container.innerHTML = '<p>আজকের জন্য কোনো বিশেষ অফার নেই।</p>'; return; }
-                const offers = offersSnap.val(), progress = progressSnap.val() || {};
-                let html = '';
-                for (const offerId in offers) {
-                    const offer = offers[offerId];
-                    let currentProgressValue = 0;
-                    if (offer.type === 'direct_referrals') { currentProgressValue = directReferralsCount; }
-                    const userProgressInDb = progress[offerId] || { currentValue: 0, completed: false };
-                    if (userProgressInDb.currentValue !== currentProgressValue && !userProgressInDb.completed) { await database.ref(`users/${uid}/offer_progress/${offerId}/currentValue`).set(currentProgressValue); }
-                    const isCompleted = userProgressInDb.completed, isGoalReached = !isCompleted && currentProgressValue >= offer.goal, percentage = Math.min((currentProgressValue / offer.goal) * 100, 100);
-                    html += `
-                        <div class="topup-card silver" style="text-align: left;">
-                            <h3 style="display:flex; justify-content: space-between; align-items: center;"><span><i class="fas fa-gift"></i> ${offer.title}</span><small style="font-size: 14px; font-weight: normal;">পুরস্কার: ${offer.reward} BDT</small></h3>
-                            <p>${offer.description}</p>
-                            ${isCompleted ? `<p style="color: #27ae60; font-weight: bold; text-align:center;">আপনি এই অফারটি সম্পন্ন করেছেন!</p>` : isGoalReached ? `<p style="color: #007bff; font-weight: bold; text-align:center;">অভিনন্দন! পুরস্কারের জন্য আপনার অনুরোধ পর্যালোচিত হচ্ছে।</p>` : `<div><p>আপনার অগ্রগতি: <b>${currentProgressValue} / ${offer.goal}</b></p><div style="background-color: #eee; border-radius: 5px; overflow: hidden;"><div style="width: ${percentage}%; background-color: #27ae60; color: white; text-align: center; padding: 2px 0;">${Math.round(percentage)}%</div></div></div>`}
-                        </div>`;
-                }
-                container.innerHTML = html;
-            } catch (error) { console.error("Error fetching offers:", error); container.innerHTML = '<p>অফার লোড করতে সমস্যা হয়েছে।</p>'; }
-        }
-
-        document.getElementById('badges-container').addEventListener('click', () => { renderAchievementsPage(); showPage('achievements-page'); });
-        document.getElementById('back-to-profile-btn').addEventListener('click', () => showPage('profile-page'));
-
-        async function loadDirectReferralsForBadges() {
-            const snapshot = await database.ref('users').orderByChild('referrerUid').equalTo(auth.currentUser.uid).once('value');
-            directReferrals = snapshot.exists() ? Object.values(snapshot.val()) : [];
-        }
-
-        async function renderAchievementsPage() {
-            const tbody = document.getElementById('achievements-tbody');
-            tbody.innerHTML = '<tr><td colspan="3">লোড হচ্ছে...</td></tr>';
-            await loadDirectReferralsForBadges();
-            const achSnap = await database.ref('achievements').once('value');
-            if (!achSnap.exists()) { tbody.innerHTML = '<tr><td colspan="3">কোনো অর্জন এখনো যোগ করা হয়নি।</td></tr>'; return; }
-            const achievements = [];
-            achSnap.forEach(child => achievements.push({ id: child.key, ...child.val() }));
-            tbody.innerHTML = ''; 
-            const hasUpgradedReferral = directReferrals.some(member => member.level && member.level !== 'bronze');
-            achievements.forEach(badge => {
-                let statusHtml = '';
-                if (badge.type === 'direct_referrals') { statusHtml = (directReferrals.length >= badge.goal) ? `<span class="status-earned">অর্জিত</span>` : `<span class="status-progress">${directReferrals.length}/${badge.goal}</span>`; }
-                else if (badge.type === 'upgraded_referral') { statusHtml = hasUpgradedReferral ? `<span class="status-earned">অর্জিত</span>` : `<span class="status-locked">লকড</span>`; }
-                const row = `<tr><td>${badge.text}</td><td>${badge.requirement}</td><td>${statusHtml}</td></tr>`;
-                tbody.insertAdjacentHTML('beforeend', row);
+        function loadPendingUsers(page){
+            page.innerHTML = `<h1><i class="fas fa-user-check"></i> পেন্ডিং ব্যবহারকারী অনুমোদন</h1><div class="table-container"><table class="data-table"><thead><tr><th>ইউজারনেম</th><th>ইমেইল</th><th>ফোন</th><th>রেজি. তারিখ</th><th>অ্যাকশন</th></tr></thead><tbody><tr><td colspan="5">লোড হচ্ছে...</td></tr></tbody></table></div>`;
+            onValue(query(ref(database, "users"), orderByChild("status"), equalTo("pending")), snapshot => {
+                const tbody = page.querySelector("tbody");
+                tbody.innerHTML = "";
+                if (!snapshot.exists()) { tbody.innerHTML = '<tr><td colspan="5">কোনো পেন্ডিং ব্যবহারকারী নেই।</td></tr>'; return; }
+                snapshot.forEach(child => { const user = child.val(), uid = child.key; tbody.innerHTML += `<tr><td>${user.username||"N/A"}</td><td>${user.email||"N/A"}</td><td>${user.phone||"N/A"}</td><td>${new Date(user.createdAt).toLocaleDateString()}</td><td><button class="btn btn-approve" onclick="approveUser('${uid}')">Approve</button><button class="btn btn-reject" onclick="rejectUser('${uid}')">Reject</button></td></tr>`; });
             });
         }
+        
+        function loadUsers(page){
+            page.innerHTML = `<h1><i class="fas fa-users"></i> অনুমোদিত ব্যবহারকারী</h1><div class="table-container"><input type="text" id="user-search-input" onkeyup="filterTable('users-table', this.id)" placeholder="ব্যবহারকারী খুঁজুন..."><table class="data-table" id="users-table"><thead><tr><th>ইউজারনেম</th><th>ইমেইল</th><th>ফোন</th><th>ব্যালেন্স (BDT)</th><th>অ্যাকশন</th></tr></thead><tbody><tr><td colspan="5">লোড হচ্ছে...</td></tr></tbody></table></div>`;
+            onValue(query(ref(database, "users"), orderByChild("status"), equalTo("approved")), snapshot => {
+                const tbody = page.querySelector("tbody");
+                tbody.innerHTML = "";
+                if (!snapshot.exists()) { tbody.innerHTML = '<tr><td colspan="5">কোনো অনুমোদিত ব্যবহারকারী নেই।</td></tr>'; return; }
+                snapshot.forEach(child => { const user = child.val(), uid = child.key; tbody.innerHTML += `<tr><td>${user.username||"N/A"}</td><td>${user.email||"N/A"}</td><td>${user.phone||"N/A"}</td><td>${(user.balance||0).toFixed(2)}</td><td><button class="btn btn-view" onclick="viewUser('${uid}')">View / Edit</button></td></tr>`; });
+            });
+        }
+        
+        function loadRequests(type, isCompleted = false) {
+            let title, icon, path, pageId;
+            if (type === 'pending_withdrawals') {
+                title = "পেন্ডিং উইথড্র"; icon = "fa-hourglass-half"; path = type;
+                pageId = 'pending-withdrawals-content';
+            } 
+            else if (type === 'withdrawals') { 
+                title = "কমপ্লিট উইথড্র"; icon = "fa-check-double"; path = type;
+                pageId = 'completed-withdrawals-content';
+            }
+            else { 
+                title = "ডিপোজিট"; icon = "fa-arrow-down"; path = 'pending_deposits';
+                pageId = 'deposits-content';
+            }
+
+            const page = document.getElementById(pageId);
+            if (!page) {
+                console.error("Could not find page container with ID:", pageId);
+                return;
+            }
+            
+            page.innerHTML = `<h1><i class="fas ${icon}"></i> ${title}</h1><div class="table-container"><table class="data-table"><thead></thead><tbody></tbody></table></div>`;
+            
+            onValue(ref(database, path), snapshot => {
+                const thead = page.querySelector("thead");
+                const tbody = page.querySelector("tbody");
+                tbody.innerHTML = "";
+                
+                if (isCompleted) {
+                    thead.innerHTML = `<tr><th>ইমেইল</th><th>পরিমাণ</th><th>মাধ্যম</th><th>অ্যাকাউন্ট</th><th>স্ট্যাটাস</th><th>সময়</th></tr>`;
+                } else {
+                    thead.innerHTML = `<tr><th>ইমেইল</th><th>পরিমাণ</th><th>মাধ্যম</th><th>তথ্য</th><th>সময়</th><th>অ্যাকশন</th></tr>`;
+                }
+
+                if (!snapshot.exists()) {
+                    tbody.innerHTML = `<tr><td colspan="6">কোনো অনুরোধ পাওয়া যায়নি।</td></tr>`;
+                    return;
+                }
+                const requests = [];
+                snapshot.forEach(child => requests.push({ id: child.key, ...child.val() }));
+                requests.reverse().forEach(req => {
+                    if (isCompleted) {
+                        tbody.innerHTML += `<tr><td>${req.userEmail||"N/A"}</td><td>${req.amount}</td><td>${req.method||"N/A"}</td><td>${req.accountNumber||"N/A"}</td><td style="color:${req.status === 'approved' ? 'green' : 'red'}">${req.status}</td><td>${new Date(req.processedAt).toLocaleString()}</td></tr>`;
+                    } else {
+                        tbody.innerHTML += `<tr><td>${req.userEmail||"N/A"}</td><td>${req.amount}</td><td>${req.method||"N/A"}</td><td>${req.transactionId||req.accountNumber||"N/A"}</td><td>${new Date(req.timestamp).toLocaleString()}</td><td><button class="btn btn-approve" onclick="handleRequest('${type}','approved','${req.id}')">Approve</button><button class="btn btn-reject" onclick="handleRequest('${type}','rejected','${req.id}')">Reject</button></td></tr>`;
+                    }
+                });
+            });
+        }
+        
+        function loadNoticeSettings(page) {
+            page.innerHTML = `<h1><i class="fas fa-bullhorn"></i> নোটিশ ম্যানেজ করুন</h1><div class="table-container"><div class="form-group"><label for="notice-textarea">নোটিশ (খালি রাখলে মুছে যাবে)</label><textarea id="notice-textarea" rows="5" placeholder="এখানে নোটিশ লিখুন..."></textarea></div><button class="btn btn-save" onclick="publishNotice()">নোটিশ প্রকাশ করুন</button></div>`;
+            get(ref(database, "settings/notice")).then(s => { document.getElementById("notice-textarea").value = s.val() || ""; });
+        }
+
+        function loadAchievementsAdmin(page) {
+            page.innerHTML = `<h1><i class="fas fa-trophy"></i> অর্জন ম্যানেজমেন্ট</h1><div class="table-container"><h2><i class="fas fa-plus-circle"></i> নতুন অর্জন যোগ করুন</h2><div class="form-group"><label for="ach-text">অর্জন টেক্সট</label><input type="text" id="ach-text" placeholder="e.g., প্রথম রেফার"></div><div class="form-group"><label for="ach-req-text">শর্তের বিবরণ</label><input type="text" id="ach-req-text" placeholder="e.g., ১ জন সরাসরি রেফার"></div><div class="form-group"><label for="ach-type">অর্জন টাইপ</label><select id="ach-type"><option value="direct_referrals">সরাসরি রেফার সংখ্যা</option><option value="upgraded_referral">রেফারেল আপগ্রেড</option></select></div><div class="form-group"><label for="ach-goal">লক্ষ্য (সংখ্যা)</label><input type="number" id="ach-goal" placeholder="e.g., 1 (আপগ্রেডের জন্য 0)"></div><input type="hidden" id="edit-ach-id"><button class="btn btn-save" id="save-ach-btn">অর্জন সেভ করুন</button><button class="btn btn-reject" id="cancel-edit-btn" style="display:none;">বাতিল</button></div><div class="table-container" style="margin-top: 30px;"><h2><i class="fas fa-list-ul"></i> বর্তমান অর্জন তালিকা</h2><table class="data-table"><thead><tr><th>অর্জন</th><th>শর্ত</th><th>টাইপ</th><th>লক্ষ্য</th><th>অ্যাকশন</th></tr></thead><tbody id="achievements-admin-tbody"></tbody></table></div>`;
+            onValue(ref(database, 'achievements'), (snapshot) => {
+                const tbody = page.querySelector('#achievements-admin-tbody');
+                tbody.innerHTML = '';
+                if (snapshot.exists()) { snapshot.forEach(child => { const ach = child.val(), achId = child.key; tbody.innerHTML += `<tr><td>${ach.text}</td><td>${ach.requirement}</td><td>${ach.type}</td><td>${ach.goal}</td><td><button class="btn btn-view" onclick="editAchievement('${achId}')">Edit</button><button class="btn btn-reject" onclick="deleteAchievement('${achId}')">Delete</button></td></tr>`; }); } else { tbody.innerHTML = '<tr><td colspan="5">কোনো অর্জন যোগ করা হয়নি।</td></tr>'; }
+            });
+            document.getElementById('save-ach-btn').onclick = saveAchievement;
+            document.getElementById('cancel-edit-btn').onclick = cancelEdit;
+        }
+        
+        async function loadOffersAdmin(page) {
+            page.innerHTML = `<h1><i class="fas fa-gift"></i> অফার ম্যানেজমেন্ট</h1><div class="table-container"><h2><i class="fas fa-plus-circle"></i> নতুন অফার যোগ/পরিবর্তন করুন</h2><div class="form-group"><label for="offer-title">অফারের শিরোনাম</label><input type="text" id="offer-title" placeholder="e.g., রেফারেল বোনানজা"></div><div class="form-group"><label for="offer-desc">שর্তের বিবরণ</label><input type="text" id="offer-desc" placeholder="e.g., ৫ জন নতুন সদস্য রেফার করুন"></div><div class="form-group"><label for="offer-reward">পুরস্কারের পরিমাণ (BDT)</label><input type="number" id="offer-reward" placeholder="e.g., 500"></div><div class="form-group"><label for="offer-type">অফারের টাইপ</label><select id="offer-type"><option value="direct_referrals">সরাসরি রেফার সংখ্যা</option></select></div><div class="form-group"><label for="offer-goal">লক্ষ্য (সংখ্যা)</label><input type="number" id="offer-goal" placeholder="e.g., 5"></div><input type="hidden" id="edit-offer-id"><button class="btn btn-save" id="save-offer-btn">অফার সেভ করুন</button><button class="btn btn-reject" id="cancel-offer-edit-btn" style="display:none;">বাতিল</button></div><div class="table-container" style="margin-top: 30px;"><h2><i class="fas fa-list-ul"></i> বর্তমান অফার তালিকা</h2><table class="data-table"><thead><tr><th>শিরোনাম</th><th>শর্ত</th><th>পুরস্কার (BDT)</th><th>টাইপ</th><th>লক্ষ্য</th><th>অ্যাকশন</th></tr></thead><tbody id="offers-admin-tbody"></tbody></table></div>`;
+            onValue(ref(database, 'offers'), (snapshot) => {
+                const tbody = page.querySelector('#offers-admin-tbody');
+                tbody.innerHTML = '';
+                if (snapshot.exists()) { snapshot.forEach(child => { const offer = child.val(); tbody.innerHTML += `<tr><td>${offer.title}</td><td>${offer.description}</td><td>${offer.reward}</td><td>${offer.type}</td><td>${offer.goal}</td><td><button class="btn btn-view" onclick="editOffer('${child.key}')">Edit</button><button class="btn btn-reject" onclick="deleteOffer('${child.key}')">Delete</button></td></tr>`; });
+                } else { tbody.innerHTML = '<tr><td colspan="6">কোনো অফার যোগ করা হয়নি।</td></tr>'; }
+            });
+            document.getElementById('save-offer-btn').onclick = saveOffer;
+            document.getElementById('cancel-offer-edit-btn').onclick = cancelOfferEdit;
+        }
+
+        function loadSettings(page) {
+            page.innerHTML = `<h1><i class="fas fa-cog"></i> সেটিংস</h1><div class="table-container"><h2><i class="fas fa-sitemap"></i> লেভেল অনুযায়ী কমিশন (BDT)</h2><p>একজন আপলাইন ব্যবহারকারী তার নিজের লেভেল অনুযায়ী কমিশন পাবেন।</p><div id="commission-settings"></div><hr style="margin: 30px 0; border-color: var(--border-color);"><h2><i class="fas fa-sliders-h"></i> অন্যান্য সেটিংস</h2><div class="settings-grid"><div class="form-group"><label for="setting-min-withdrawal">সর্বনিম্ন উইথড্র (BDT)</label><input type="number" id="setting-min-withdrawal"></div><div class="form-group"><label for="setting-registration-bonus">রেজিস্ট্রেশন বোনাস (BDT)</label><input type="number" id="setting-registration-bonus" placeholder="e.g., 50"></div></div><button class="btn btn-save" onclick="saveSettings()">সেটিংস সেভ করুন</button></div>`;
+            const levels = { bronze: '#CD7F32', silver: '#95A5A6', gold: '#F1C40F', diamond: '#3498DB' };
+            const container = document.getElementById('commission-settings');
+            container.innerHTML = Object.entries(levels).map(([level, color]) => `<h3 style="color: ${color}; margin-top:20px;">${level.charAt(0).toUpperCase() + level.slice(1)} লেভেল</h3><div class="settings-grid"><div class="form-group"><label for="setting-${level}-direct">সরাসরি রেফার বোনাস</label><input type="number" id="setting-${level}-direct" placeholder="e.g., 100"></div><div class="form-group"><label for="setting-${level}-team">টিম কমিশন (লেভেল ২-৫)</label><input type="number" id="setting-${level}-team" placeholder="e.g., 10"></div></div>`).join('');
+            get(ref(database, 'settings')).then(s => {
+                const settings = s.val() || {};
+                document.getElementById('setting-min-withdrawal').value = settings.minWithdrawal || '';
+                document.getElementById('setting-registration-bonus').value = settings.registrationBonusAmount || '';
+                if (settings.commissionsByLevel) { Object.keys(levels).forEach(level => { document.getElementById(`setting-${level}-direct`).value = settings.commissionsByLevel[level]?.direct || ''; document.getElementById(`setting-${level}-team`).value = settings.commissionsByLevel[level]?.team || ''; }); }
+            });
+        }
+        
+        // --- HANDLERS & LOGIC ---
+        window.saveSettings = () => { const commissionsByLevel = {}; ['bronze', 'silver', 'gold', 'diamond'].forEach(level => { commissionsByLevel[level] = { direct: parseFloat(document.getElementById(`setting-${level}-direct`).value) || 0, team: parseFloat(document.getElementById(`setting-${level}-team`).value) || 0 }; }); const updates = { minWithdrawal: parseFloat(document.getElementById('setting-min-withdrawal').value) || 0, registrationBonusAmount: parseFloat(document.getElementById('setting-registration-bonus').value) || 0, commissionsByLevel }; update(ref(database, 'settings'), updates).then(() => alert('সেটিংস সেভ হয়েছে।')); };
+        async function awardCommission(recipientUid, amount, description) { if (!recipientUid || !amount || amount <= 0) return; try { const userRef = ref(database, `users/${recipientUid}`); const userSnap = await get(userRef); if (!userSnap.exists()) return; const newBalance = (userSnap.val().balance || 0) + amount; await update(userRef, { balance: newBalance }); await push(ref(database, `transactions/${recipientUid}`), { amount, description, type: 'credit', timestamp: serverTimestamp() }); } catch (error) { console.error(`Failed to award commission to ${recipientUid}:`, error); } }
+        async function findUplineAndAwardCommissions(newUser, newUsername) { if (!newUser.referrerUid) return; const rates = (await get(ref(database, 'settings/commissionsByLevel'))).val() || {}; let currentReferrerUid = newUser.referrerUid; for (let level = 1; level <= 5; level++) { if (!currentReferrerUid) break; const referrerSnap = await get(ref(database, `users/${currentReferrerUid}`)); if (!referrerSnap.exists()) break; const referrerData = referrerSnap.val(); const referrerLevel = referrerData.level || 'bronze'; const commissionType = (level === 1) ? 'direct' : 'team'; const commissionAmount = rates[referrerLevel]?.[commissionType] || 0; if (commissionAmount > 0) { const description = `লেভেল ${level} (${commissionType}) কমিশন (${newUsername} থেকে)`; await awardCommission(currentReferrerUid, commissionAmount, description); } currentReferrerUid = referrerData.referrerUid || null; } }
+        
+        window.approveUser = async (uid) => {
+            if (confirm('আপনি কি এই ব্যবহারকারীকে অনুমোদন করতে চান? এটি করলে রেফারেল কমিশন এবং রেজিস্ট্রেশন বোনাস (যদি প্রযোজ্য হয়) প্রদান করা হবে।')) {
+                try {
+                    const [userSnap, settingsSnap] = await Promise.all([ get(ref(database, 'users/' + uid)), get(ref(database, 'settings')) ]);
+                    if (!userSnap.exists()) throw new Error('ব্যবহারকারীকে খুঁজে পাওয়া যায়নি।');
+                    const newUser = userSnap.val(), settings = settingsSnap.val() || {}, bonusAmount = settings.registrationBonusAmount || 0;
+                    let initialBalance = 0;
+                    if (newUser.referrerUid && bonusAmount > 0) {
+                        initialBalance = bonusAmount;
+                        await push(ref(database, `transactions/${uid}`), { amount: bonusAmount, description: 'রেফার কোড ব্যবহারের জন্য বোনাস', type: 'credit', timestamp: serverTimestamp() });
+                    }
+                    await update(ref(database, 'users/' + uid), { status: 'approved', balance: initialBalance });
+                    if (newUser.referCode) {
+                        const referralUpdates = {}; referralUpdates['/referralCodes/' + newUser.referCode] = uid;
+                        await update(ref(database), referralUpdates);
+                    }
+                    await findUplineAndAwardCommissions(newUser, newUser.username);
+                    alert('ব্যবহারকারী সফলভাবে অনুমোদিত হয়েছে, বোনাস ও কমিশন প্রদান করা হয়েছে!');
+                } catch (e) { console.error("Approval Error:", e); alert('ত্রুটি: ' + e.message); }
+            }
+        };
+
+        // LATEST UPDATED FUNCTION
+        window.handleRequest = async (type, newStatus, reqId) => {
+            // Step 1: Determine necessary paths and IDs based on request type
+            const isWithdrawal = type.includes('withdrawal');
+            const pendingPath = isWithdrawal ? 'pending_withdrawals' : 'pending_deposits';
+            const completedPath = isWithdrawal ? 'withdrawals' : 'deposits';
+            const pageToReload = isWithdrawal ? 'pending-withdrawals-content' : 'deposits-content';
+
+            const pendingRef = ref(database, `${pendingPath}/${reqId}`);
+            
+            try {
+                // Step 2: Fetch the request from the database
+                const reqSnap = await get(pendingRef);
+                if (!reqSnap.exists()) {
+                    alert("অনুরোধটি আর পাওয়া যায়নি। পৃষ্ঠাটি স্বয়ংক্রিয়ভাবে রিফ্রেশ হচ্ছে।");
+                    loadPageContent(pageToReload);
+                    return;
+                }
+                const request = reqSnap.val();
+
+                // Step 3: If approved, update the user's balance
+                if (newStatus === 'approved') {
+                    const userRef = ref(database, `users/${request.uid}`);
+                    const userSnap = await get(userRef);
+                    if (!userSnap.exists()) {
+                        throw new Error("এই ব্যবহারকারীকে খুঁজে পাওয়া যায়নি।");
+                    }
+
+                    const currentBalance = userSnap.val().balance || 0;
+                    const requestAmount = parseFloat(request.amount);
+
+                    if (isWithdrawal) {
+                        // Automatically reject if balance is insufficient
+                        if (currentBalance < requestAmount) {
+                            await set(ref(database, `${completedPath}/${reqId}`), { ...request, status: 'rejected', processedAt: serverTimestamp(), reason: 'Insufficient balance' });
+                            await remove(pendingRef);
+                            alert(`ব্যবহারকারীর ব্যালেন্স (${currentBalance.toFixed(2)} BDT) অপর্যাপ্ত। অনুরোধটি বাতিল করা হয়েছে।`);
+                            loadPageContent(pageToReload);
+                            return;
+                        }
+                        // Subtract withdrawal amount from balance
+                        await update(userRef, { balance: currentBalance - requestAmount });
+                    } else {
+                        // Add deposit amount to balance
+                        await update(userRef, { balance: currentBalance + requestAmount });
+                    }
+                }
+
+                // Step 4: Move the request from 'pending' to the 'completed' path
+                await set(ref(database, `${completedPath}/${reqId}`), { ...request, status: newStatus, processedAt: serverTimestamp() });
+                await remove(pendingRef);
+
+                // Step 5: Confirm to admin and refresh the list
+                alert(`${isWithdrawal ? "উইথড্র" : "ডিপোজিট"} অনুরোধটি সফলভাবে "${newStatus}" হয়েছে।`);
+                loadPageContent(pageToReload);
+
+            } catch (error) {
+                // Catch any error during the process and display a message
+                console.error("Error handling request:", error);
+                alert("একটি ত্রুটি ঘটেছে: " + error.message);
+            }
+        };
+
+        window.publishNotice=()=>set(ref(database,"settings/notice"),document.getElementById("notice-textarea").value.trim()||null).then(()=>alert("নোটিশ আপডেট হয়েছে।"));
+        window.rejectUser=(uid)=>{if(confirm("আপনি কি নিশ্চিত? এটি ব্যবহারকারীর ডেটা মুছে ফেলবে।")){remove(ref(database,"users/"+uid)).then(()=>alert("ব্যবহারকারী বাতিল করা হয়েছে। Firebase Authentication থেকেও ইউজারকে ডিলিট করুন।")).catch(e=>alert("ত্রুটি: "+e.message))}};
+        window.filterTable=(tableId,inputId)=>{const filter=document.getElementById(inputId).value.toUpperCase();const trs=document.getElementById(tableId).getElementsByTagName("tr");for(let i=1;i<trs.length;i++){trs[i].style.display=Array.from(trs[i].cells).slice(0,-1).some(td=>td.textContent.toUpperCase().includes(filter))?"":"none"}};
+        window.closeModal=(modalId)=>document.getElementById(modalId).style.display="none";
+        window.saveUserDetails=(uid)=>{const updates={username:document.getElementById("edit-username").value,phone:document.getElementById("edit-phone").value,balance:parseFloat(document.getElementById("edit-balance").value)};if(isNaN(updates.balance))return alert("ব্যালেন্স সঠিক নয়।");update(ref(database,"users/"+uid),updates).then(()=>{alert("ব্যবহারকারীর তথ্য আপডেট হয়েছে!");closeModal("user-modal")}).catch(e=>alert("Error: "+e.message))};
+        
+        async function loadUserTransactions(uid, container) {
+            container.innerHTML = `<p>লেনদেনের ইতিহাস লোড হচ্ছে...</p>`;
+            const transSnap = await get(query(ref(database, `transactions/${uid}`), orderByChild('timestamp')));
+            if (!transSnap.exists()) { container.innerHTML = `<p>কোনো লেনদেন পাওয়া যায়নি।</p>`; return; }
+            let html = `<div class="table-container" style="box-shadow:none; padding:0;"><table class="data-table"><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>পরিমাণ</th></tr></thead><tbody>`;
+            const transactions = []; transSnap.forEach(child => transactions.push(child.val()));
+            transactions.reverse().forEach(tx => { html += `<tr><td>${new Date(tx.timestamp).toLocaleString('bn-BD')}</td><td>${tx.description}</td><td class="${tx.type === 'credit' ? 'amount-credit' : 'amount-debit'}">${tx.type === 'credit' ? '+' : '-'}${tx.amount.toFixed(2)}</td></tr>`; });
+            html += `</tbody></table></div>`; container.innerHTML = html;
+        }
+
+        async function loadUserTeamSummary(uid, container) {
+            container.innerHTML = `<p>টিম সারাংশ গণনা করা হচ্ছে... (বড় টিমের জন্য সময় লাগতে পারে)</p>`;
+            let teamByLevel = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+            async function fetchReferrals(uids, level) {
+                if (level > 5 || uids.length === 0) return;
+                const nextLevelUids = [];
+                const promises = uids.map(id => get(query(ref(database, 'users'), orderByChild('referrerUid').equalTo(id))));
+                const snapshots = await Promise.all(promises);
+                snapshots.forEach(snapshot => { if (snapshot.exists()) { snapshot.forEach(child => { teamByLevel[level].push(child.val()); nextLevelUids.push(child.key); }); } });
+                await fetchReferrals(nextLevelUids, level + 1);
+            }
+            await fetchReferrals([uid], 1);
+            let html = `<div class="table-container" style="box-shadow:none; padding:0;"><table class="data-table"><thead><tr><th>লেভেল</th><th>সদস্য সংখ্যা</th></tr></thead><tbody>`;
+            for (let i = 1; i <= 5; i++) { html += `<tr><td>লেভেল ${i}</td><td>${teamByLevel[i].length}</td></tr>`; }
+            html += `</tbody></table></div>`; container.innerHTML = html;
+        }
+
+        window.viewUser = async (uid) => {
+            const modal = document.getElementById("user-modal");
+            modal.style.display = "block";
+            modal.innerHTML = `<div class="modal-content"><p>লোড হচ্ছে...</p></div>`;
+            const userSnap = await get(ref(database, "users/" + uid));
+            const user = userSnap.val();
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <span class="close-btn" onclick="closeModal('user-modal')">&times;</span>
+                    <h2>ব্যবহারকারী: ${user.username}</h2>
+                    <div class="modal-tabs">
+                        <button class="modal-tab-btn active" data-tab="details">বিস্তারিত</button>
+                        <button class="modal-tab-btn" data-tab="transactions">ট্রানজেকশন হিস্ট্রি</button>
+                        <button class="modal-tab-btn" data-tab="team">টিম সারাংশ</button>
+                    </div>
+                    <div id="details-tab" class="modal-tab-content active"><div class="form-group"><label>ইউজারনেম:</label><input type="text" id="edit-username" value="${user.username || ''}"></div><div class="form-group"><p><b>ইমেইল:</b> ${user.email}</p></div><div class="form-group"><label>ফোন:</label><input type="text" id="edit-phone" value="${user.phone || ''}"></div><div class="form-group"><label>ব্যালেন্স:</label><input type="number" id="edit-balance" value="${user.balance || 0}" step="0.01"></div><br><button class="btn btn-save" onclick="saveUserDetails('${uid}')">সেভ করুন</button><button class="btn btn-view" onclick="sendPasswordReset('${user.email}')" style="background-color: var(--warning-color);">পাসওয়ার্ড রিসেট লিংক পাঠান</button></div>
+                    <div id="transactions-tab" class="modal-tab-content"></div>
+                    <div id="team-tab" class="modal-tab-content"></div>
+                </div>`;
+            
+            modal.querySelectorAll('.modal-tab-btn').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    modal.querySelector('.modal-tab-btn.active').classList.remove('active');
+                    modal.querySelector('.modal-tab-content.active').classList.remove('active');
+                    tab.classList.add('active');
+                    const content = modal.querySelector(`#${tab.dataset.tab}-tab`);
+                    content.classList.add('active');
+                    if (tab.dataset.tab === 'transactions' && !content.hasChildNodes()) loadUserTransactions(uid, content);
+                    if (tab.dataset.tab === 'team' && !content.hasChildNodes()) loadUserTeamSummary(uid, content);
+                });
+            });
+        };
+        
+        window.sendPasswordReset = (email) => {
+            if (!email) { alert("ব্যবহারকারীর ইমেইল পাওয়া যায়নি।"); return; }
+            if (confirm(`আপনি কি নিশ্চিতভাবে ${email} এই ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠাতে চান?`)) {
+                sendPasswordResetEmail(auth, email).then(() => { alert("পাসওয়ার্ড রিসেট লিংক সফলভাবে পাঠানো হয়েছে।"); }).catch((error) => { console.error("Password Reset Error:", error); alert("লিংক পাঠাতে সমস্যা হয়েছে: " + error.message); });
+            }
+        };
+
+        window.saveAchievement = () => { const text = document.getElementById('ach-text').value, requirement = document.getElementById('ach-req-text').value, type = document.getElementById('ach-type').value, goal = parseInt(document.getElementById('ach-goal').value, 10), editId = document.getElementById('edit-ach-id').value; if (!text || !requirement) return alert('অনুগ্রহ করে সকল তথ্য পূরণ করুন।'); const achData = { text, requirement, type, goal }; const dbRef = editId ? ref(database, 'achievements/' + editId) : push(ref(database, 'achievements')); set(dbRef, achData).then(() => { alert('অর্জন সফলভাবে সেভ হয়েছে!'); cancelEdit(); }).catch(err => alert('সমস্যা হয়েছে: ' + err.message)); };
+        window.editAchievement = (id) => { get(ref(database, `achievements/${id}`)).then(snapshot => { if(snapshot.exists()){ const ach = snapshot.val(); document.getElementById('edit-ach-id').value = id; document.getElementById('ach-text').value = ach.text; document.getElementById('ach-req-text').value = ach.requirement; document.getElementById('ach-type').value = ach.type; document.getElementById('ach-goal').value = ach.goal; document.getElementById('save-ach-btn').textContent = 'আপডেট করুন'; document.getElementById('cancel-edit-btn').style.display = 'inline-block'; window.scrollTo(0, 0); }}); };
+        window.cancelEdit = () => { document.getElementById('edit-ach-id').value = ''; document.getElementById('ach-text').value = ''; document.getElementById('ach-req-text').value = ''; document.getElementById('ach-type').value = 'direct_referrals'; document.getElementById('ach-goal').value = ''; document.getElementById('save-ach-btn').textContent = 'অর্জন সেভ করুন'; document.getElementById('cancel-edit-btn').style.display = 'none'; };
+        window.deleteAchievement = (id) => { if (confirm('আপনি কি নিশ্চিতভাবে এই অর্জনটি মুছে ফেলতে চান?')) { remove(ref(database, 'achievements/' + id)).then(() => alert('অর্জন সফলভাবে মুছে ফেলা হয়েছে।')).catch(err => alert('সমস্যা হয়েছে: ' + err.message)); } };
+
+        window.saveOffer = () => { const data = { title: document.getElementById('offer-title').value, description: document.getElementById('offer-desc').value, reward: parseFloat(document.getElementById('offer-reward').value) || 0, type: document.getElementById('offer-type').value, goal: parseInt(document.getElementById('offer-goal').value, 10) || 0 }; const editId = document.getElementById('edit-offer-id').value; if (!data.title || !data.description || data.reward <= 0 || data.goal <= 0) return alert('অনুগ্রহ করে সকল তথ্য সঠিকভাবে পূরণ করুন।'); const dbRef = editId ? ref(database, 'offers/' + editId) : push(ref(database, 'offers')); set(dbRef, data).then(() => { alert('অফার সফলভাবে সেভ হয়েছে!'); cancelOfferEdit(); }).catch(err => alert('সমস্যা: ' + err.message)); };
+        window.editOffer = (id) => { get(ref(database, `offers/${id}`)).then(snapshot => { if (snapshot.exists()) { const offer = snapshot.val(); document.getElementById('edit-offer-id').value = id; document.getElementById('offer-title').value = offer.title; document.getElementById('offer-desc').value = offer.description; document.getElementById('offer-reward').value = offer.reward; document.getElementById('offer-type').value = offer.type; document.getElementById('offer-goal').value = offer.goal; document.getElementById('save-offer-btn').textContent = 'আপডেট করুন'; document.getElementById('cancel-offer-edit-btn').style.display = 'inline-block'; window.scrollTo(0, 0); }}); };
+        window.cancelOfferEdit = () => { document.getElementById('edit-offer-id').value = ''; document.getElementById('offer-title').value = ''; document.getElementById('offer-desc').value = ''; document.getElementById('offer-reward').value = ''; document.getElementById('offer-goal').value = ''; document.getElementById('save-offer-btn').textContent = 'অফার সেভ করুন'; document.getElementById('cancel-offer-edit-btn').style.display = 'none'; };
+        window.deleteOffer = (id) => { if (confirm('আপনি কি নিশ্চিতভাবে এই অফারটি মুছে ফেলতে চান?')) { remove(ref(database, 'offers/' + id)).then(() => alert('অফার সফলভাবে মুছে ফেলা হয়েছে।')).catch(err => alert('সমস্যা: ' + err.message)); } };
+
     </script>
 </body>
 </html>
